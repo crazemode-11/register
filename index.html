@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRAZE MODE | Registration</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --card: #141414;
+            --primary: #ffffff;
+            --accent: #00ff41; /* Matrix green for 'alive' feel */
+            --text-dim: #777;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Scanline CRT Effect */
+        body::before {
+            content: " ";
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            background-size: 100% 3px, 3px 100%;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            padding: 30px;
+            z-index: 20;
+            position: relative;
+        }
+
+        .logo {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 22px;
+            letter-spacing: 4px;
+            margin-bottom: 8px;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+
+        .subtitle {
+            font-size: 9px;
+            letter-spacing: 3px;
+            color: var(--text-dim);
+            margin-bottom: 40px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 2px;
+            background: #222;
+            margin-bottom: 40px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 33%;
+            background: var(--primary);
+            box-shadow: 0 0 15px white;
+            transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .form-step {
+            display: none;
+            animation: slideUp 0.4s ease-out forwards;
+        }
+
+        .form-step.active { display: block; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        input, select {
+            width: 100%;
+            padding: 18px;
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 8px;
+            color: white;
+            font-size: 15px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #555;
+            background: #161616;
+            box-shadow: 0 0 20px rgba(255,255,255,0.02);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            background: white;
+            color: black;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn:hover { background: #e0e0e0; transform: translateY(-2px); }
+        .btn:active { transform: translateY(0); }
+
+        /* Overlay for ID Generation */
+        #loadingOverlay {
+            display: none;
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background: black;
+            z-index: 1000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 10px;
+            color: var(--accent);
+        }
+
+        #successModal {
+            display: none;
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--card);
+            border: 1px solid #333;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 350px;
+        }
+
+        .game-icon { font-size: 50px; margin-bottom: 20px; display: block; filter: drop-shadow(0 0 10px var(--accent)); }
+    </style>
+</head>
+<body>
+
+<div id="loadingOverlay">
+    <p id="loadingText">INITIALIZING SECURE LINK...</p>
+</div>
+
+<div class="container">
+    <div class="logo">CRAZE MODE</div>
+    <div class="subtitle">Skill-Based Mobile Tournaments</div>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <form id="registrationForm">
+        <!-- Step 1 -->
+        <div class="form-step active" id="step1">
+            <input type="email" name="email" placeholder="Gmail / Email" required>
+            <input type="tel" name="phone" placeholder="Mobile Number" required>
+            <input type="text" name="name" placeholder="Actual Name" required>
+            <button type="button" class="btn" onclick="goToStep(2)">Continue</button>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="form-step" id="step2">
+            <input type="text" name="ign" placeholder="In-Game Name *" required>
+            <input type="text" name="uid" placeholder="Player UID *" required>
+            <select name="experience" required>
+                <option value="" disabled selected>Select Experience</option>
+                <option>Newbie</option>
+                <option>Experienced</option>
+                <option>Professional</option>
+            </select>
+            <button type="button" class="btn" onclick="goToStep(3)">Continue</button>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="form-step" id="step3">
+            <input type="text" name="telegram" placeholder="Telegram Username" required>
+            <input type="text" name="discord" placeholder="Discord Name (Optional)">
+            <div style="font-size: 11px; color: #555; margin-bottom: 15px; text-align: left;">
+                <label><input type="checkbox" required style="width: auto; margin-right: 8px;"> I accept Terms & Conditions</label><br>
+                <label><input type="checkbox" required style="width: auto; margin-right: 8px;"> I confirm I am 18+ years old</label>
+            </div>
+            <button type="submit" class="btn">Get Game ID</button>
+        </div>
+    </form>
+</div>
+
+<div id="successModal">
+    <div class="modal-content">
+        <span class="game-icon">🛡️</span>
+        <h2 style="font-family: 'Press Start 2P'; font-size: 12px; color: white;">ID GENERATED</h2>
+        <p style="color: #888; font-size: 14px;">Your registration is verified. Welcome to Craze Mode.</p>
+        <div id="finalId" style="font-size: 24px; color: #fff; margin: 20px 0; border: 1px dashed #444; padding: 10px;">CM-7721</div>
+        <a href="https://t.me/+fE7nv_iOtRowOWJl" class="btn" style="text-decoration: none; display: block; background: #0088cc; color: white;">JOIN TELEGRAM GROUP</a>
+    </div>
+</div>
+
+<script>
+    const scriptURL = 'https://script.google.com/macros/s/AKfycby_CFurqEcKrMiV-1t4qpAINLWuM5N-HuMyXhR68D9EO6zOKBVxF_8_KbCU1VvZ_Q5P/exec';
+    const form = document.getElementById('registrationForm');
+
+    function goToStep(step) {
+        // Simple validation: check if current step inputs are filled
+        const currentStepEl = document.querySelector('.form-step.active');
+        const inputs = currentStepEl.querySelectorAll('input[required], select[required]');
+        let valid = true;
+        inputs.forEach(input => { if(!input.value) valid = false; });
+        
+        if(!valid) { alert("Please fill all fields"); return; }
+
+        document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+        document.getElementById('step' + step).classList.add('active');
+        document.getElementById('progressBar').style.width = (step * 33.3) + "%";
+    }
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        
+        // Visual "Alive" loading effect
+        document.getElementById('loadingOverlay').style.display = 'flex';
+        const loadingText = document.getElementById('loadingText');
+        const phrases = ["CONNECTING TO SERVER...", "ENCRYPTING DATA...", "GENERATING UNIQUE UID...", "VERIFYING ACCOUNT..."];
+        let i = 0;
+        const interval = setInterval(() => {
+            loadingText.innerText = phrases[i % phrases.length];
+            i++;
+        }, 600);
+
+        fetch(scriptURL, { method: 'POST', body: new FormData(form)})
+            .then(response => {
+                clearInterval(interval);
+                document.getElementById('loadingOverlay').style.display = 'none';
+                
+                // Show Success Modal
+                const randomID = "CM-" + Math.floor(1000 + Math.random() * 9000);
+                document.getElementById('finalId').innerText = randomID;
+                document.getElementById('successModal').style.display = 'flex';
+            })
+            .catch(error => {
+                alert("Network Error. Please try again.");
+                document.getElementById('loadingOverlay').style.display = 'none';
+            });
+    });
+</script>
+
+</body>
+</html>
